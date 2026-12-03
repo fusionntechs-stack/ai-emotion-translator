@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прев'ю: AI-перекладач емоцій</title>
+<style>
+/* ==========================================================================
+   AI-перекладач емоцій — стилі інтерфейсу
+   Без зовнішніх бібліотек: усе написано вручну, щоб застосунок працював офлайн.
+   ========================================================================== */
+
+:root {
+  --bg: #0f1220;
+  --bg-soft: #171b2e;
+  --card: #1c2136;
+  --card-2: #232a44;
+  --text: #eef1f8;
+  --muted: #9aa3b8;
+  --accent: #7c6cf5;
+  --accent-2: #4dd4c0;
+  --danger: #ff6b6b;
+  --radius: 18px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(1200px 600px at 15% -10%, #2a2350 0%, transparent 60%),
+              radial-gradient(900px 500px at 90% 0%, #123a3a 0%, transparent 55%),
+              var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  line-height: 1.55;
+  min-height: 100%;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+/* ---------- Заголовок ---------- */
+.hero { text-align: center; margin-bottom: 26px; }
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  background: rgba(77, 212, 192, .12);
+  border: 1px solid rgba(77, 212, 192, .35);
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 0 0 10px;
+  background: linear-gradient(100deg, #fff 10%, #a89bff 55%, #4dd4c0 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: var(--muted);
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 16px;
+}
+
+/* ---------- Картка ---------- */
+.card {
+  background: linear-gradient(180deg, var(--card) 0%, var(--bg-soft) 100%);
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 120px;
+  background: var(--card-2);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(124, 108, 245, .18);
+}
+
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.counter { font-variant-numeric: tabular-nums; }
+.counter.limit { color: var(--danger); }
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .12s, filter .15s, background .15s;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: linear-gradient(100deg, var(--accent), #9a8dff);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(124, 108, 245, .35);
+}
+
+.btn-primary:hover { filter: brightness(1.08); }
+
+.btn-primary:disabled {
+  opacity: .6;
+  cursor: progress;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, .06);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+
+.btn-ghost:hover { background: rgba(255, 255, 255, .11); }
+
+/* ---------- Повідомлення про помилку ---------- */
+.alert {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 107, 107, .12);
+  border: 1px solid rgba(255, 107, 107, .4);
+  color: #ffc9c9;
+  font-size: 14px;
+}
+
+/* ---------- Результат ---------- */
+.result {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--card-2);
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-left: 6px solid var(--accent, #7c6cf5);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "emoji main"
+    "bars bars"
+    "advice advice"
+    "meta meta";
+  gap: 6px 18px;
+  animation: rise .35s ease both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.result-emoji {
+  grid-area: emoji;
+  font-size: 60px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .4));
+}
+
+.result-main { grid-area: main; align-self: center; }
+
+.result-emotion {
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.result-confidence { color: var(--muted); font-size: 14px; }
+
+.bars {
+  grid-area: bars;
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bar-label { color: var(--muted); white-space: nowrap; }
+
+.bar-track {
+  height: 8px;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transition: width .45s ease;
+}
+
+.bar-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.advice {
+  grid-area: advice;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(124, 108, 245, .12);
+  border: 1px solid rgba(124, 108, 245, .28);
+  font-size: 15px;
+}
+
+.meta {
+  grid-area: meta;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+/* ---------- Приклади ---------- */
+.examples { margin-top: 26px; }
+
+.examples h2 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chip {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s, border-color .15s;
+}
+
+.chip:hover {
+  background: rgba(124, 108, 245, .18);
+  border-color: rgba(124, 108, 245, .5);
+}
+
+/* ---------- Підвал ---------- */
+.footer {
+  margin-top: 34px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer code {
+  background: rgba(255, 255, 255, .07);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.muted { opacity: .7; }
+
+.hidden { display: none !important; }
+
+/* ---------- Мобільна версія ---------- */
+@media (max-width: 560px) {
+  .page { padding: 24px 14px 40px; }
+  .card { padding: 16px; }
+  .result { grid-template-columns: 1fr; grid-template-areas: "emoji" "main" "bars" "advice" "meta"; }
+  .result-emoji { font-size: 48px; }
+  .bar-row { grid-template-columns: 96px 1fr 44px; font-size: 12px; }
+  .bar-label { white-space: normal; }
+}
+
+
+/* Банер, якого немає у Flask-версії — щоб було видно, що це статичне прев'ю */
+.preview-banner {
+  position: fixed; right: 14px; bottom: 14px; z-index: 50;
+  background: rgba(0,0,0,.78); color: #ffd479; font-size: 12px;
+  padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,212,121,.4);
+}
+</style>
+</head>
+<body>
+
+  <div class="page">
+    <header class="hero">
+      <div class="badge">Практична робота № 9 · Flask + Hugging Face</div>
+      <h1>AI-перекладач емоцій</h1>
+      <p class="subtitle">
+        Введіть будь-який текст — модель визначить його емоційне забарвлення,
+        покаже емодзі та дасть коротку пораду.
+      </p>
+    </header>
+
+    <main class="card">
+      <form id="form" method="post" action="/">
+        <label for="text" class="label">Ваш текст</label>
+        <textarea id="text" name="text" rows="5" maxlength="1000"
+                  placeholder="Наприклад: Сьогодні нарешті склав залік, я такий щасливий!"
+                  required></textarea>
+
+        <div class="row-between">
+          <span class="hint">До 1000 символів</span>
+          <span id="counter" class="counter">0 / 1000</span>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="submit">Проаналізувати</button>
+          <button type="button" class="btn btn-ghost" id="random">Приклад тексту</button>
+        </div>
+      </form>
+
+      <div id="error" class="alert hidden"></div>
+
+      <section id="result" class="result hidden">
+        <div class="result-emoji" id="r-emoji">🙂</div>
+        <div class="result-main">
+          <div class="result-emotion" id="r-emotion">—</div>
+          <div class="result-confidence" id="r-confidence"></div>
+        </div>
+        <div class="bars" id="r-bars"></div>
+        <div class="advice" id="r-advice"></div>
+        <div class="meta" id="r-meta"></div>
+      </section>
+    </main>
+
+    <section class="examples">
+      <h2>Спробуйте ці приклади</h2>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-text="Я обожнюю вивчати машинне навчання, це надзвичайно цікаво!">Я обожнюю вивчати машинне навчання, це надзвичайно цікаво!</button>
+        <button type="button" class="chip" data-text="Сьогодні погода просто жахлива, я розчарований.">Сьогодні погода просто жахлива, я розчарований.</button>
+        <button type="button" class="chip" data-text="Мені байдуже.">Мені байдуже.</button>
+        <button type="button" class="chip" data-text="Це просто несправедливо, мене це бісить!">Це просто несправедливо, мене це бісить!</button>
+        <button type="button" class="chip" data-text="Вау, я не очікував такого результату!">Вау, я не очікував такого результату!</button>
+        <button type="button" class="chip" data-text="Я так втомився і мені дуже сумно 😢">Я так втомився і мені дуже сумно 😢</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Backend: Flask · AI: Hugging Face Transformers (модель
+        <code>cointegrated/rubert-tiny2-cedr-emotion-detection</code>) · резервний режим: словниковий аналізатор.
+      </p>
+      <p class="muted">Навчальний проєкт із дисципліни «Основи штучного інтелекту».</p>
+    </footer>
+  </div>
+
+<div class="preview-banner">Статичне прев'ю (без сервера) · двигун: словниковий аналізатор</div>
+<script>
+const DATA = [{"text": "Я обожнюю вивчати машинне навчання, це надзвичайно цікаво!", "emotion": "joy", "name": "радість", "emoji": "😊", "color": "#f5b301", "confidence": 0.812, "scores": [{"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.812}, {"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.031}, {"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.031}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.031}, {"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.031}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.031}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 0.031}], "engine": "lexicon", "advice": "Радість добре ділити: розкажіть про неї комусь близькому. Емоція від цього не зменшується, а множиться.", "warning": null}, {"text": "Сьогодні погода просто жахлива, я розчарований.", "emotion": "sadness", "name": "сум", "emoji": "😢", "color": "#4a7bd1", "confidence": 0.422, "scores": [{"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.422}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.422}, {"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.031}, {"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.031}, {"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.031}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.031}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 0.031}], "engine": "lexicon", "advice": "Схоже, вам зараз сумно. Спробуйте не боротися з цим, а дати собі 15 хвилин тиші — сум часто проходить швидше, коли його не глушити.", "warning": null}, {"text": "Мені байдуже.", "emotion": "neutral", "name": "нейтрально", "emoji": "😐", "color": "#8a8f98", "confidence": 1.0, "scores": [{"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.0}, {"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.0}, {"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.0}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.0}, {"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.0}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.0}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 1.0}], "engine": "lexicon", "advice": "Текст виглядає нейтральним. Якщо хочете глибший аналіз — додайте деталей: що сталося, як ви до цього ставитесь і що відчуваєте.", "warning": null}, {"text": "Це просто несправедливо, мене це бісить!", "emotion": "anger", "name": "гнів", "emoji": "😠", "color": "#d64545", "confidence": 0.812, "scores": [{"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.812}, {"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.031}, {"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.031}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.031}, {"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.031}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.031}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 0.031}], "engine": "lexicon", "advice": "Відчувається гнів. Перш ніж відповідати, спробуйте паузу на 6 повільних вдихів — фізіологічно це знижує рівень збудження.", "warning": null}, {"text": "Вау, я не очікував такого результату!", "emotion": "surprise", "name": "здивування", "emoji": "😲", "color": "#f07b28", "confidence": 0.812, "scores": [{"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.812}, {"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.031}, {"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.031}, {"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.031}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.031}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.031}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 0.031}], "engine": "lexicon", "advice": "Неочікуване добре запам'ятовується — запишіть, що саме вас здивувало. За місяць це буде цікавий список.", "warning": null}, {"text": "Я так втомився і мені дуже сумно 😢", "emotion": "sadness", "name": "сум", "emoji": "😢", "color": "#4a7bd1", "confidence": 0.812, "scores": [{"emotion": "sadness", "name": "сум", "emoji": "😢", "score": 0.812}, {"emotion": "joy", "name": "радість", "emoji": "😊", "score": 0.031}, {"emotion": "anger", "name": "гнів", "emoji": "😠", "score": 0.031}, {"emotion": "fear", "name": "страх", "emoji": "😨", "score": 0.031}, {"emotion": "surprise", "name": "здивування", "emoji": "😲", "score": 0.031}, {"emotion": "disgust", "name": "відраза", "emoji": "🤢", "score": 0.031}, {"emotion": "neutral", "name": "нейтрально", "emoji": "😐", "score": 0.031}], "engine": "lexicon", "advice": "Якщо сум тримається тижнями — це привід поговорити з психологом. Це така сама турбота про себе, як візит до стоматолога.", "warning": null}];
+const MAX = 1000;
+const textarea = document.getElementById("text");
+const counter = document.getElementById("counter");
+const resultBox = document.getElementById("result");
+const form = document.getElementById("form");
+
+function updateCounter() {
+  counter.textContent = textarea.value.length + " / " + MAX;
+}
+textarea.addEventListener("input", updateCounter);
+
+function render(data) {
+  resultBox.style.setProperty("--accent", data.color || "#7c6cf5");
+  document.getElementById("r-emoji").textContent = data.emoji;
+  document.getElementById("r-emotion").textContent = data.name;
+  document.getElementById("r-confidence").textContent =
+    "Впевненість: " + Math.round(data.confidence * 100) + "%";
+
+  const bars = document.getElementById("r-bars");
+  bars.innerHTML = "";
+  data.scores.forEach(function (item) {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = item.emoji + " " + item.name;
+    const track = document.createElement("span");
+    track.className = "bar-track";
+    const fill = document.createElement("span");
+    fill.className = "bar-fill";
+    fill.style.width = Math.round(item.score * 100) + "%";
+    track.appendChild(fill);
+    const value = document.createElement("span");
+    value.className = "bar-value";
+    value.textContent = Math.round(item.score * 100) + "%";
+    row.append(label, track, value);
+    bars.appendChild(row);
+  });
+
+  document.getElementById("r-advice").textContent = "Порада: " + data.advice;
+  document.getElementById("r-meta").textContent = "Двигун аналізу: " + data.engine;
+  resultBox.classList.remove("hidden");
+}
+
+document.getElementById("chips").addEventListener("click", function (event) {
+  const chip = event.target.closest(".chip");
+  if (!chip) return;
+  const index = Array.prototype.indexOf.call(document.querySelectorAll(".chip"), chip);
+  textarea.value = chip.dataset.text;
+  updateCounter();
+  render(DATA[index]);
+});
+
+document.getElementById("random").addEventListener("click", function () {
+  const i = Math.floor(Math.random() * DATA.length);
+  textarea.value = DATA[i].text;
+  updateCounter();
+  render(DATA[i]);
+});
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const index = DATA.findIndex(function (d) { return d.text === textarea.value.trim(); });
+  render(index >= 0 ? DATA[index] : DATA[0]);
+});
+
+textarea.value = DATA[0].text;
+updateCounter();
+render(DATA[0]);
+</script>
+</body>
+</html>

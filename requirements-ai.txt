@@ -1,0 +1,11 @@
+# AI-режим: реальна модель класифікації емоцій з Hugging Face Hub.
+# Встановлення (≈2,5 ГБ, потрібен інтернет):
+#   pip install -r requirements-ai.txt
+#
+# Процесорної версії torch достатньо — GPU не потрібен, модель крихітна.
+# Якщо потрібен саме CPU-only torch, ставте його з індексу:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+torch>=2.2
+transformers>=4.40,<5
+sentencepiece>=0.2.0

@@ -1,0 +1,18 @@
+# Render.com: безкоштовний веб-сервіс за цим файлом створюється автоматично.
+# Після підключення репозиторію Render сам прочитає render.yaml.
+services:
+  - type: web
+    name: ai-emotion-translator
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      - key: EMOTION_MODEL
+        value: cointegrated/rubert-tiny2-cedr-emotion-detection
+      # Задайте токен у панелі Render (Environment) для реальної ML-моделі без PyTorch:
+      - key: HF_TOKEN
+        sync: false
